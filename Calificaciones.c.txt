@@ -1,0 +1,87 @@
+// Archivo: calificaciones.c
+// Programa que registra calificaciones de estudiantes usando memoria dinámica
+
+#include <stdio.h>
+#include <stdlib.h>  // Para malloc, realloc y free
+
+int main() {
+    int n; // Número inicial de estudiantes
+    float *calificaciones = NULL; // Puntero para arreglo dinámico
+    float suma = 0.0, promedio = 0.0;
+    int i;
+
+    printf("¿Cuántos estudiantes desea registrar inicialmente? ");
+    scanf("%d", &n);
+
+    // Reservar memoria dinámica para n calificaciones
+    calificaciones = (float *)malloc(n * sizeof(float));
+    if (calificaciones == NULL) {
+        printf("Error: No se pudo asignar memoria.\n");
+        return 1; // Salir del programa con error
+    }
+
+    // Capturar calificaciones
+    for (i = 0; i < n; i++) {
+        printf("Ingrese la calificación del estudiante %d: ", i + 1);
+        scanf("%f", &calificaciones[i]);
+        suma += calificaciones[i];
+    }
+
+    // Calcular promedio
+    promedio = suma / n;
+
+    // Mostrar calificaciones y promedio
+    printf("\nCalificaciones registradas:\n");
+    for (i = 0; i < n; i++) {
+        printf("Estudiante %d: %.2f\n", i + 1, calificaciones[i]);
+    }
+    printf("Promedio general: %.2f\n", promedio);
+
+    // Preguntar si desea agregar más estudiantes
+    char opcion;
+    printf("\n¿Desea agregar más estudiantes? (s/n): ");
+    scanf(" %c", &opcion);
+
+    while (opcion == 's' || opcion == 'S') {
+        int nuevos;
+        printf("¿Cuántos estudiantes desea agregar? ");
+        scanf("%d", &nuevos);
+
+        // Redimensionar el arreglo con realloc
+        float *temp = realloc(calificaciones, (n + nuevos) * sizeof(float));
+        if (temp == NULL) {
+            printf("Error: No se pudo asignar memoria adicional.\n");
+            free(calificaciones); // Liberar memoria previamente asignada
+            return 1;
+        }
+
+        calificaciones = temp;
+
+        // Capturar nuevas calificaciones
+        for (i = n; i < n + nuevos; i++) {
+            printf("Ingrese la calificación del estudiante %d: ", i + 1);
+            scanf("%f", &calificaciones[i]);
+            suma += calificaciones[i];
+        }
+
+        n += nuevos; // Actualizar número total de estudiantes
+        promedio = suma / n;
+
+        // Mostrar calificaciones actualizadas y nuevo promedio
+        printf("\nCalificaciones actualizadas:\n");
+        for (i = 0; i < n; i++) {
+            printf("Estudiante %d: %.2f\n", i + 1, calificaciones[i]);
+        }
+        printf("Nuevo promedio general: %.2f\n", promedio);
+
+        // Preguntar de nuevo
+        printf("\n¿Desea agregar más estudiantes? (s/n): ");
+        scanf(" %c", &opcion);
+    }
+
+    // Liberar la memoria
+    free(calificaciones);
+    printf("\nMemoria liberada. Fin del programa.\n");
+
+    return 0;
+}
